@@ -1,0 +1,863 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Subtraction Adventure! 🌟</title>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Bubblegum+Sans&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --sky-blue: #4FC3F7;
+            --sunshine-yellow: #FFD54F;
+            --grass-green: #81C784;
+            --cherry-red: #FF6B6B;
+            --grape-purple: #BA68C8;
+            --orange-pop: #FFB74D;
+            --white: #FFFFFF;
+            --soft-shadow: rgba(0, 0, 0, 0.15);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Fredoka', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* Animated background elements */
+        .floating-shapes {
+            position: fixed;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .shape {
+            position: absolute;
+            opacity: 0.15;
+            animation: float 20s infinite ease-in-out;
+        }
+
+        .shape:nth-child(1) {
+            top: 10%;
+            left: 10%;
+            font-size: 60px;
+            animation-delay: 0s;
+        }
+
+        .shape:nth-child(2) {
+            top: 60%;
+            left: 80%;
+            font-size: 80px;
+            animation-delay: 3s;
+        }
+
+        .shape:nth-child(3) {
+            top: 30%;
+            left: 70%;
+            font-size: 50px;
+            animation-delay: 6s;
+        }
+
+        .shape:nth-child(4) {
+            top: 70%;
+            left: 20%;
+            font-size: 70px;
+            animation-delay: 9s;
+        }
+
+        @keyframes float {
+            0%, 100% {
+                transform: translateY(0px) rotate(0deg);
+            }
+            25% {
+                transform: translateY(-30px) rotate(5deg);
+            }
+            50% {
+                transform: translateY(-60px) rotate(-5deg);
+            }
+            75% {
+                transform: translateY(-30px) rotate(3deg);
+            }
+        }
+
+        .container {
+            position: relative;
+            z-index: 1;
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* Header */
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            animation: slideDown 0.8s ease-out;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .title {
+            font-family: 'Bubblegum Sans', cursive;
+            font-size: 3.5em;
+            color: var(--white);
+            text-shadow: 4px 4px 0px rgba(0, 0, 0, 0.3);
+            margin-bottom: 10px;
+            animation: bounce 2s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% {
+                transform: translateY(0);
+            }
+            50% {
+                transform: translateY(-10px);
+            }
+        }
+
+        /* Level Selection */
+        .level-selection {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .level-card {
+            background: var(--white);
+            border-radius: 20px;
+            padding: 30px 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 8px 20px var(--soft-shadow);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .level-card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.3) 0%, transparent 70%);
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .level-card:hover::before {
+            opacity: 1;
+        }
+
+        .level-card:hover {
+            transform: translateY(-10px) scale(1.05);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.3);
+        }
+
+        .level-card.easy {
+            border-top: 8px solid var(--grass-green);
+        }
+
+        .level-card.medium {
+            border-top: 8px solid var(--sunshine-yellow);
+        }
+
+        .level-card.hard {
+            border-top: 8px solid var(--cherry-red);
+        }
+
+        .level-icon {
+            font-size: 3em;
+            margin-bottom: 10px;
+            display: block;
+        }
+
+        .level-title {
+            font-size: 1.8em;
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 5px;
+        }
+
+        .level-description {
+            font-size: 0.95em;
+            color: #666;
+        }
+
+        /* Game Screen */
+        .game-screen {
+            display: none;
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+
+        .game-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .back-button {
+            background: var(--white);
+            border: none;
+            padding: 12px 25px;
+            border-radius: 30px;
+            font-family: 'Fredoka', sans-serif;
+            font-size: 1.1em;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: 0 4px 15px var(--soft-shadow);
+            transition: all 0.3s ease;
+        }
+
+        .back-button:hover {
+            transform: scale(1.1);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
+        }
+
+        .stats {
+            display: flex;
+            gap: 20px;
+        }
+
+        .stat-box {
+            background: var(--white);
+            padding: 12px 25px;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 1.2em;
+            box-shadow: 0 4px 15px var(--soft-shadow);
+        }
+
+        .stat-box.score {
+            color: var(--grape-purple);
+        }
+
+        .stat-box.stars {
+            color: var(--sunshine-yellow);
+        }
+
+        /* Question Card */
+        .question-card {
+            background: var(--white);
+            border-radius: 30px;
+            padding: 50px 40px;
+            text-align: center;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            margin-bottom: 30px;
+            position: relative;
+        }
+
+        .visual-counter {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 30px;
+            min-height: 100px;
+        }
+
+        .counter-item {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8em;
+            box-shadow: 0 3px 10px var(--soft-shadow);
+            transition: all 0.3s ease;
+        }
+
+        .counter-item.crossed-out {
+            opacity: 0.3;
+            text-decoration: line-through;
+            transform: scale(0.8);
+        }
+
+        .question-text {
+            font-size: 3em;
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 20px;
+        }
+
+        .question-prompt {
+            font-size: 1.3em;
+            color: #666;
+            margin-bottom: 30px;
+        }
+
+        /* Answer Options */
+        .answer-options {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 15px;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .answer-button {
+            background: linear-gradient(135deg, var(--sky-blue) 0%, #039BE5 100%);
+            border: none;
+            padding: 25px 20px;
+            border-radius: 20px;
+            font-family: 'Fredoka', sans-serif;
+            font-size: 2em;
+            font-weight: 700;
+            color: var(--white);
+            cursor: pointer;
+            box-shadow: 0 6px 20px rgba(79, 195, 247, 0.4);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .answer-button:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(79, 195, 247, 0.6);
+        }
+
+        .answer-button:active {
+            transform: translateY(-2px);
+        }
+
+        .answer-button.correct {
+            background: linear-gradient(135deg, var(--grass-green) 0%, #66BB6A 100%);
+            animation: celebrate 0.6s ease-out;
+        }
+
+        .answer-button.incorrect {
+            background: linear-gradient(135deg, var(--cherry-red) 0%, #EF5350 100%);
+            animation: shake 0.5s ease-out;
+        }
+
+        @keyframes celebrate {
+            0%, 100% {
+                transform: scale(1);
+            }
+            25% {
+                transform: scale(1.1) rotate(-5deg);
+            }
+            50% {
+                transform: scale(1.15) rotate(5deg);
+            }
+            75% {
+                transform: scale(1.1) rotate(-5deg);
+            }
+        }
+
+        @keyframes shake {
+            0%, 100% {
+                transform: translateX(0);
+            }
+            25% {
+                transform: translateX(-10px);
+            }
+            75% {
+                transform: translateX(10px);
+            }
+        }
+
+        /* Feedback Message */
+        .feedback {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0);
+            background: var(--white);
+            padding: 40px 60px;
+            border-radius: 30px;
+            box-shadow: 0 15px 50px rgba(0, 0, 0, 0.4);
+            text-align: center;
+            z-index: 1000;
+            opacity: 0;
+            transition: all 0.3s ease;
+        }
+
+        .feedback.show {
+            transform: translate(-50%, -50%) scale(1);
+            opacity: 1;
+        }
+
+        .feedback-icon {
+            font-size: 5em;
+            margin-bottom: 20px;
+        }
+
+        .feedback-text {
+            font-size: 2em;
+            font-weight: 700;
+            margin-bottom: 15px;
+        }
+
+        .feedback-message {
+            font-size: 1.2em;
+            color: #666;
+        }
+
+        /* Completion Screen */
+        .completion-screen {
+            display: none;
+            text-align: center;
+            animation: fadeIn 0.8s ease-out;
+        }
+
+        .completion-card {
+            background: var(--white);
+            border-radius: 30px;
+            padding: 60px 40px;
+            box-shadow: 0 15px 50px rgba(0, 0, 0, 0.3);
+        }
+
+        .trophy-icon {
+            font-size: 8em;
+            margin-bottom: 20px;
+            animation: bounce 1.5s infinite;
+        }
+
+        .completion-title {
+            font-family: 'Bubblegum Sans', cursive;
+            font-size: 3em;
+            color: #333;
+            margin-bottom: 20px;
+        }
+
+        .final-score {
+            font-size: 2em;
+            color: var(--grape-purple);
+            font-weight: 700;
+            margin-bottom: 30px;
+        }
+
+        .star-rating {
+            font-size: 3em;
+            margin-bottom: 30px;
+        }
+
+        .completion-buttons {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .completion-button {
+            background: linear-gradient(135deg, var(--grape-purple) 0%, #AB47BC 100%);
+            border: none;
+            padding: 18px 40px;
+            border-radius: 30px;
+            font-family: 'Fredoka', sans-serif;
+            font-size: 1.3em;
+            font-weight: 600;
+            color: var(--white);
+            cursor: pointer;
+            box-shadow: 0 6px 20px rgba(186, 104, 200, 0.4);
+            transition: all 0.3s ease;
+        }
+
+        .completion-button:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(186, 104, 200, 0.6);
+        }
+
+        .completion-button.secondary {
+            background: linear-gradient(135deg, var(--sky-blue) 0%, #039BE5 100%);
+            box-shadow: 0 6px 20px rgba(79, 195, 247, 0.4);
+        }
+
+        .completion-button.secondary:hover {
+            box-shadow: 0 10px 30px rgba(79, 195, 247, 0.6);
+        }
+
+        /* Confetti */
+        .confetti {
+            position: fixed;
+            width: 10px;
+            height: 10px;
+            background: var(--sunshine-yellow);
+            position: absolute;
+            animation: confetti-fall 3s linear forwards;
+        }
+
+        @keyframes confetti-fall {
+            to {
+                transform: translateY(100vh) rotate(360deg);
+                opacity: 0;
+            }
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .title {
+                font-size: 2.5em;
+            }
+
+            .question-text {
+                font-size: 2.2em;
+            }
+
+            .answer-button {
+                font-size: 1.6em;
+                padding: 20px 15px;
+            }
+
+            .level-title {
+                font-size: 1.5em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="floating-shapes">
+        <div class="shape">⭐</div>
+        <div class="shape">🌟</div>
+        <div class="shape">✨</div>
+        <div class="shape">💫</div>
+    </div>
+
+    <div class="container">
+        <!-- Level Selection Screen -->
+        <div id="levelSelection" class="level-selection-screen">
+            <div class="header">
+                <h1 class="title">Subtraction Adventure! 🚀</h1>
+            </div>
+
+            <div class="level-selection">
+                <div class="level-card easy" onclick="startGame('easy')">
+                    <span class="level-icon">🌱</span>
+                    <h2 class="level-title">Easy</h2>
+                    <p class="level-description">Numbers 1-10<br>Subtract 1-5</p>
+                </div>
+
+                <div class="level-card medium" onclick="startGame('medium')">
+                    <span class="level-icon">🌻</span>
+                    <h2 class="level-title">Medium</h2>
+                    <p class="level-description">Numbers 5-15<br>Subtract 1-8</p>
+                </div>
+
+                <div class="level-card hard" onclick="startGame('hard')">
+                    <span class="level-icon">🏆</span>
+                    <h2 class="level-title">Hard</h2>
+                    <p class="level-description">Numbers 10-19<br>Subtract 1-9</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Game Screen -->
+        <div id="gameScreen" class="game-screen">
+            <div class="game-header">
+                <button class="back-button" onclick="backToLevels()">← Back</button>
+                <div class="stats">
+                    <div class="stat-box score">Score: <span id="score">0</span></div>
+                    <div class="stat-box stars">⭐ <span id="stars">0</span></div>
+                </div>
+            </div>
+
+            <div class="question-card">
+                <div id="visualCounter" class="visual-counter"></div>
+                <div class="question-text" id="questionText"></div>
+                <p class="question-prompt">What is the answer? 🤔</p>
+                <div class="answer-options" id="answerOptions"></div>
+            </div>
+        </div>
+
+        <!-- Completion Screen -->
+        <div id="completionScreen" class="completion-screen">
+            <div class="completion-card">
+                <div class="trophy-icon">🏆</div>
+                <h2 class="completion-title">Awesome Work!</h2>
+                <div class="final-score">Final Score: <span id="finalScore">0</span></div>
+                <div class="star-rating" id="starRating"></div>
+                <div class="completion-buttons">
+                    <button class="completion-button" onclick="startGame(currentLevel)">Play Again 🔄</button>
+                    <button class="completion-button secondary" onclick="backToLevels()">Choose Level 🎯</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Feedback Overlay -->
+        <div id="feedback" class="feedback">
+            <div class="feedback-icon" id="feedbackIcon"></div>
+            <div class="feedback-text" id="feedbackText"></div>
+            <div class="feedback-message" id="feedbackMessage"></div>
+        </div>
+    </div>
+
+    <script>
+        // Game State
+        let currentLevel = '';
+        let score = 0;
+        let stars = 0;
+        let currentQuestion = {};
+        let questionsAnswered = 0;
+        const totalQuestions = 10;
+
+        // Level configurations
+        const levels = {
+            easy: {
+                minNum: 5,
+                maxNum: 10,
+                maxSubtract: 5,
+                emoji: '🍎'
+            },
+            medium: {
+                minNum: 8,
+                maxNum: 15,
+                maxSubtract: 8,
+                emoji: '🌈'
+            },
+            hard: {
+                minNum: 10,
+                maxNum: 19,
+                maxSubtract: 9,
+                emoji: '⚡'
+            }
+        };
+
+        // Encouraging messages for ESL learners
+        const encouragement = {
+            correct: [
+                "Great job! 🎉",
+                "Excellent! ⭐",
+                "You're amazing! 🌟",
+                "Perfect! 💯",
+                "Well done! 🎊",
+                "Fantastic! 🚀",
+                "Super! 🦸",
+                "Brilliant! 💡"
+            ],
+            incorrect: [
+                "Try again! 💪",
+                "Almost there! 🌟",
+                "You can do it! 💫",
+                "Keep trying! 🌈",
+                "Don't give up! 🎯"
+            ]
+        };
+
+        function startGame(level) {
+            currentLevel = level;
+            score = 0;
+            stars = 0;
+            questionsAnswered = 0;
+
+            document.getElementById('levelSelection').style.display = 'none';
+            document.getElementById('gameScreen').style.display = 'block';
+            document.getElementById('completionScreen').style.display = 'none';
+
+            updateStats();
+            generateQuestion();
+        }
+
+        function backToLevels() {
+            document.getElementById('levelSelection').style.display = 'block';
+            document.getElementById('gameScreen').style.display = 'none';
+            document.getElementById('completionScreen').style.display = 'none';
+        }
+
+        function generateQuestion() {
+            const config = levels[currentLevel];
+            const num1 = Math.floor(Math.random() * (config.maxNum - config.minNum + 1)) + config.minNum;
+            const maxSub = Math.min(num1 - 1, config.maxSubtract);
+            const num2 = Math.floor(Math.random() * maxSub) + 1;
+            const answer = num1 - num2;
+
+            currentQuestion = { num1, num2, answer };
+
+            // Display question
+            document.getElementById('questionText').textContent = `${num1} - ${num2} = ?`;
+
+            // Create visual counter
+            createVisualCounter(num1, num2, config.emoji);
+
+            // Generate answer options
+            generateAnswerOptions(answer, config);
+        }
+
+        function createVisualCounter(total, subtract, emoji) {
+            const container = document.getElementById('visualCounter');
+            container.innerHTML = '';
+
+            for (let i = 0; i < total; i++) {
+                const item = document.createElement('div');
+                item.className = 'counter-item';
+                item.textContent = emoji;
+                
+                // Random colors for items
+                const colors = ['#FF6B6B', '#4FC3F7', '#81C784', '#FFD54F', '#BA68C8', '#FFB74D'];
+                item.style.background = colors[Math.floor(Math.random() * colors.length)];
+                
+                // Cross out the subtracted items with animation
+                if (i >= total - subtract) {
+                    setTimeout(() => {
+                        item.classList.add('crossed-out');
+                    }, (i - (total - subtract)) * 200);
+                }
+                
+                container.appendChild(item);
+            }
+        }
+
+        function generateAnswerOptions(correctAnswer, config) {
+            const container = document.getElementById('answerOptions');
+            container.innerHTML = '';
+
+            // Generate 4 unique options including the correct answer
+            const options = new Set([correctAnswer]);
+            
+            while (options.size < 4) {
+                const wrongAnswer = Math.max(0, correctAnswer + Math.floor(Math.random() * 7) - 3);
+                if (wrongAnswer >= 0 && wrongAnswer <= config.maxNum) {
+                    options.add(wrongAnswer);
+                }
+            }
+
+            // Shuffle and display
+            const shuffled = Array.from(options).sort(() => Math.random() - 0.5);
+            
+            shuffled.forEach(option => {
+                const button = document.createElement('button');
+                button.className = 'answer-button';
+                button.textContent = option;
+                button.onclick = () => checkAnswer(option, button);
+                container.appendChild(button);
+            });
+        }
+
+        function checkAnswer(selected, button) {
+            const buttons = document.querySelectorAll('.answer-button');
+            buttons.forEach(btn => btn.disabled = true);
+
+            if (selected === currentQuestion.answer) {
+                button.classList.add('correct');
+                score += 10;
+                stars++;
+                showFeedback(true);
+                createConfetti();
+            } else {
+                button.classList.add('incorrect');
+                showFeedback(false);
+            }
+
+            updateStats();
+
+            setTimeout(() => {
+                questionsAnswered++;
+                if (questionsAnswered < totalQuestions) {
+                    generateQuestion();
+                } else {
+                    showCompletion();
+                }
+            }, 2000);
+        }
+
+        function showFeedback(correct) {
+            const feedback = document.getElementById('feedback');
+            const icon = document.getElementById('feedbackIcon');
+            const text = document.getElementById('feedbackText');
+            const message = document.getElementById('feedbackMessage');
+
+            if (correct) {
+                icon.textContent = '🎉';
+                text.textContent = encouragement.correct[Math.floor(Math.random() * encouragement.correct.length)];
+                message.textContent = 'Correct answer!';
+                feedback.style.background = 'linear-gradient(135deg, #81C784 0%, #66BB6A 100%)';
+                feedback.style.color = 'white';
+            } else {
+                icon.textContent = '💪';
+                text.textContent = encouragement.incorrect[Math.floor(Math.random() * encouragement.incorrect.length)];
+                message.textContent = `The answer is ${currentQuestion.answer}`;
+                feedback.style.background = 'linear-gradient(135deg, #FFB74D 0%, #FFA726 100%)';
+                feedback.style.color = 'white';
+            }
+
+            feedback.classList.add('show');
+            setTimeout(() => {
+                feedback.classList.remove('show');
+            }, 1500);
+        }
+
+        function createConfetti() {
+            const colors = ['#FF6B6B', '#4FC3F7', '#81C784', '#FFD54F', '#BA68C8', '#FFB74D'];
+            
+            for (let i = 0; i < 30; i++) {
+                setTimeout(() => {
+                    const confetti = document.createElement('div');
+                    confetti.className = 'confetti';
+                    confetti.style.left = Math.random() * 100 + '%';
+                    confetti.style.background = colors[Math.floor(Math.random() * colors.length)];
+                    confetti.style.animationDelay = Math.random() * 0.5 + 's';
+                    document.body.appendChild(confetti);
+
+                    setTimeout(() => confetti.remove(), 3000);
+                }, i * 30);
+            }
+        }
+
+        function updateStats() {
+            document.getElementById('score').textContent = score;
+            document.getElementById('stars').textContent = stars;
+        }
+
+        function showCompletion() {
+            document.getElementById('gameScreen').style.display = 'none';
+            document.getElementById('completionScreen').style.display = 'block';
+            document.getElementById('finalScore').textContent = score;
+
+            // Calculate star rating
+            const percentage = (stars / totalQuestions) * 100;
+            let starDisplay = '';
+            
+            if (percentage >= 90) {
+                starDisplay = '⭐⭐⭐ Perfect!';
+            } else if (percentage >= 70) {
+                starDisplay = '⭐⭐ Great!';
+            } else if (percentage >= 50) {
+                starDisplay = '⭐ Good!';
+            } else {
+                starDisplay = '💪 Keep practicing!';
+            }
+
+            document.getElementById('starRating').textContent = starDisplay;
+            createConfetti();
+        }
+
+        // Initialize
+        document.getElementById('levelSelection').style.display = 'block';
+    </script>
+</body>
+</html>
